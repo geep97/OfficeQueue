@@ -155,45 +155,6 @@ namespace OfficeQueue.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("OfficeHours", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("DayOfWeek")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<TimeOnly>("EndTime")
-                        .HasColumnType("time");
-
-                    b.Property<int>("LecturerId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Location")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("SlotMinutes")
-                        .HasColumnType("int");
-
-                    b.Property<TimeOnly>("StartTime")
-                        .HasColumnType("time");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LecturerId");
-
-                    b.ToTable("OfficeHours", t =>
-                        {
-                            t.HasCheckConstraint("CK_OfficeHours_Times", "[EndTime] > [StartTime]");
-                        });
-                });
-
             modelBuilder.Entity("OfficeQueue.Models.Admin", b =>
                 {
                     b.Property<int>("Id")
@@ -220,7 +181,7 @@ namespace OfficeQueue.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Admins", t =>
+                    b.ToTable("Admin", t =>
                         {
                             t.HasCheckConstraint("CK_Admin_OneArea", "[CollegeId] IS NULL OR [FacultyId] IS NULL");
                         });
@@ -332,7 +293,7 @@ namespace OfficeQueue.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Colleges");
+                    b.ToTable("College");
                 });
 
             modelBuilder.Entity("OfficeQueue.Models.Department", b =>
@@ -356,7 +317,7 @@ namespace OfficeQueue.Migrations
                     b.HasIndex("FacultyId", "Name")
                         .IsUnique();
 
-                    b.ToTable("Departments");
+                    b.ToTable("Department");
                 });
 
             modelBuilder.Entity("OfficeQueue.Models.Faculty", b =>
@@ -380,7 +341,7 @@ namespace OfficeQueue.Migrations
                     b.HasIndex("CollegeId", "Name")
                         .IsUnique();
 
-                    b.ToTable("Faculties");
+                    b.ToTable("Faculty");
                 });
 
             modelBuilder.Entity("OfficeQueue.Models.Lecturer", b =>
@@ -420,7 +381,46 @@ namespace OfficeQueue.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Lecturers");
+                    b.ToTable("Lecturer");
+                });
+
+            modelBuilder.Entity("OfficeQueue.Models.OfficeHours", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DayOfWeek")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("LecturerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("SlotMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LecturerId");
+
+                    b.ToTable("OfficeHours", t =>
+                        {
+                            t.HasCheckConstraint("CK_OfficeHours_Times", "[EndTime] > [StartTime]");
+                        });
                 });
 
             modelBuilder.Entity("OfficeQueue.Models.Programme", b =>
@@ -447,7 +447,7 @@ namespace OfficeQueue.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Programmes");
+                    b.ToTable("Programme");
                 });
 
             modelBuilder.Entity("OfficeQueue.Models.ProgrammeStream", b =>
@@ -483,10 +483,10 @@ namespace OfficeQueue.Migrations
                     b.HasIndex("ProgrammeId", "DepartmentId", "Name")
                         .IsUnique();
 
-                    b.ToTable("ProgrammeStreams");
+                    b.ToTable("ProgrammeStream");
                 });
 
-            modelBuilder.Entity("Session", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Session", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -534,7 +534,7 @@ namespace OfficeQueue.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Student", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Student", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -569,7 +569,7 @@ namespace OfficeQueue.Migrations
                     b.ToTable("Student");
                 });
 
-            modelBuilder.Entity("Visit", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Visit", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -627,11 +627,10 @@ namespace OfficeQueue.Migrations
                         .IsUnique()
                         .HasFilter("[Status] IN (N'Booked', N'Waiting', N'Called')");
 
-                    b.HasIndex(new[] { "SessionId", "SlotStart" }, "IX_Visit_OnePerSlot")
-                        .IsUnique()
-                        .HasFilter("[SlotStart] IS NOT NULL AND [Status] <> N'Cancelled'");
-
-                    b.ToTable("Visit");
+                    b.ToTable("Visit", t =>
+                        {
+                            t.HasCheckConstraint("CK_Visit_SlotMatchesKind", "([Kind] = N'Booked' AND [SlotStart] IS NOT NULL) OR ([Kind] = N'WalkIn' AND [SlotStart] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -685,31 +684,22 @@ namespace OfficeQueue.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("OfficeHours", b =>
-                {
-                    b.HasOne("OfficeQueue.Models.Lecturer", "Lecturer")
-                        .WithMany("OfficeHours")
-                        .HasForeignKey("LecturerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Lecturer");
-                });
-
             modelBuilder.Entity("OfficeQueue.Models.Admin", b =>
                 {
                     b.HasOne("OfficeQueue.Models.College", "College")
                         .WithMany()
-                        .HasForeignKey("CollegeId");
+                        .HasForeignKey("CollegeId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("OfficeQueue.Models.Faculty", "Faculty")
                         .WithMany()
-                        .HasForeignKey("FacultyId");
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("OfficeQueue.Models.ApplicationUser", "User")
                         .WithOne()
                         .HasForeignKey("OfficeQueue.Models.Admin", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("College");
@@ -724,7 +714,7 @@ namespace OfficeQueue.Migrations
                     b.HasOne("OfficeQueue.Models.Faculty", "Faculty")
                         .WithMany("Departments")
                         .HasForeignKey("FacultyId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Faculty");
@@ -735,7 +725,7 @@ namespace OfficeQueue.Migrations
                     b.HasOne("OfficeQueue.Models.College", "College")
                         .WithMany("Faculties")
                         .HasForeignKey("CollegeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("College");
@@ -746,13 +736,13 @@ namespace OfficeQueue.Migrations
                     b.HasOne("OfficeQueue.Models.Department", "Department")
                         .WithMany("Lecturers")
                         .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("OfficeQueue.Models.ApplicationUser", "User")
                         .WithOne()
                         .HasForeignKey("OfficeQueue.Models.Lecturer", "UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Department");
@@ -760,18 +750,29 @@ namespace OfficeQueue.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("OfficeQueue.Models.OfficeHours", b =>
+                {
+                    b.HasOne("OfficeQueue.Models.Lecturer", "Lecturer")
+                        .WithMany("OfficeHours")
+                        .HasForeignKey("LecturerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Lecturer");
+                });
+
             modelBuilder.Entity("OfficeQueue.Models.ProgrammeStream", b =>
                 {
                     b.HasOne("OfficeQueue.Models.Department", "Department")
-                        .WithMany("ProgrammeStream")
+                        .WithMany("ProgrammeStreams")
                         .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("OfficeQueue.Models.Programme", "Programme")
                         .WithMany("Streams")
                         .HasForeignKey("ProgrammeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Department");
@@ -779,7 +780,7 @@ namespace OfficeQueue.Migrations
                     b.Navigation("Programme");
                 });
 
-            modelBuilder.Entity("Session", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Session", b =>
                 {
                     b.HasOne("OfficeQueue.Models.Lecturer", "Lecturer")
                         .WithMany("Sessions")
@@ -787,7 +788,7 @@ namespace OfficeQueue.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("OfficeHours", "OfficeHours")
+                    b.HasOne("OfficeQueue.Models.OfficeHours", "OfficeHours")
                         .WithMany()
                         .HasForeignKey("OfficeHoursId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -797,7 +798,7 @@ namespace OfficeQueue.Migrations
                     b.Navigation("OfficeHours");
                 });
 
-            modelBuilder.Entity("Student", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Student", b =>
                 {
                     b.HasOne("OfficeQueue.Models.ProgrammeStream", "ProgrammeStream")
                         .WithMany("Students")
@@ -807,7 +808,7 @@ namespace OfficeQueue.Migrations
 
                     b.HasOne("OfficeQueue.Models.ApplicationUser", "User")
                         .WithOne()
-                        .HasForeignKey("Student", "UserId")
+                        .HasForeignKey("OfficeQueue.Models.Student", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -816,15 +817,15 @@ namespace OfficeQueue.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Visit", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Visit", b =>
                 {
-                    b.HasOne("Session", "Session")
+                    b.HasOne("OfficeQueue.Models.Session", "Session")
                         .WithMany("Visits")
                         .HasForeignKey("SessionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Student", "Student")
+                    b.HasOne("OfficeQueue.Models.Student", "Student")
                         .WithMany("Visits")
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -844,7 +845,7 @@ namespace OfficeQueue.Migrations
                 {
                     b.Navigation("Lecturers");
 
-                    b.Navigation("ProgrammeStream");
+                    b.Navigation("ProgrammeStreams");
                 });
 
             modelBuilder.Entity("OfficeQueue.Models.Faculty", b =>
@@ -869,12 +870,12 @@ namespace OfficeQueue.Migrations
                     b.Navigation("Students");
                 });
 
-            modelBuilder.Entity("Session", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Session", b =>
                 {
                     b.Navigation("Visits");
                 });
 
-            modelBuilder.Entity("Student", b =>
+            modelBuilder.Entity("OfficeQueue.Models.Student", b =>
                 {
                     b.Navigation("Visits");
                 });

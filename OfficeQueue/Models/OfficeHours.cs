@@ -1,5 +1,6 @@
-﻿using OfficeQueue.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace OfficeQueue.Models;
 
 public class OfficeHours
 {

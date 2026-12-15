@@ -67,13 +67,12 @@ namespace OfficeQueue.Data
                 "CK_Session_Times", "[EndTime] > [StartTime]"));
 
 
-           
-            builder.Entity<Visit>()
-                .HasIndex(v => new { v.SessionId, v.SlotStart }, "IX_Visit_OnePerSlot")
-                .IsUnique()
-                .HasFilter("[SlotStart] IS NOT NULL AND [Status] <> N'Cancelled'");
 
-            
+            builder.Entity<Visit>().ToTable(t => t.HasCheckConstraint(
+                "CK_Visit_SlotMatchesKind",
+                "([Kind] = N'Booked' AND [SlotStart] IS NOT NULL) OR ([Kind] = N'WalkIn' AND [SlotStart] IS NULL)"));
+
+
             builder.Entity<Visit>()
                 .HasIndex(v => new { v.SessionId, v.StudentId }, "IX_Visit_OneActivePerStudent")
                 .IsUnique()

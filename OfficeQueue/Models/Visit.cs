@@ -1,5 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
+namespace OfficeQueue.Models;
+
 public enum VisitKind { WalkIn, Booked }
 public enum VisitStatus { Booked, Waiting, Called, Completed, NoShow, Cancelled }
 
