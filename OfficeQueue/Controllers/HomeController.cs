@@ -1,25 +1,23 @@
+using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OfficeQueue.Models;
-using System.Diagnostics;
 
-namespace OfficeQueue.Controllers
+namespace OfficeQueue.Controllers;
+
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    [Authorize]
+    public IActionResult Index()
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        if (User.IsInRole("Admin")) return RedirectToAction("Index", "Admin");
+        if (User.IsInRole("Lecturer")) return RedirectToAction("Index", "Lecturer");
+        return RedirectToAction("Index", "Student");
+    }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }
