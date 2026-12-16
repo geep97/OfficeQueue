@@ -4,9 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace OfficeQueue.Controllers
 {
+    [Authorize(Roles = "Student")]
     public class StudentController : Controller
     {
-        public IActionResult index() => View();
+        public IActionResult Index() => View();
 
     }
 }

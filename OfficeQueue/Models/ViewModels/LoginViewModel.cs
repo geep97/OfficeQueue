@@ -3,7 +3,7 @@ namespace OfficeQueue.Models.ViewModels
 {
     public class LoginViewModel
     {
-        [Required(ErrorMessage = "Enter Your ID")]
+        [Required(ErrorMessage = "Enter Your ID.")]
         [Display(Name = "Student ID,staff ID or admin username")]
         public string UserName { get; set; } = "";
 

@@ -29,3 +29,29 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Sign-in page */
+.auth-panel {
+  max-width: 26rem;
+  margin: 1rem auto 0;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.validation-summary-valid {
+  display: none;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+/* Visible keyboard focus on links */
+a:focus-visible {
+  outline: 2px solid #258cfb;
+  outline-offset: 2px;
+}
